@@ -2,318 +2,735 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Image Gallery — CodeAlpha</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixora — Image Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --bg: #0d0d0d; --surface: #161616; --border: #2a2a2a;
-      --accent: #c8f04e; --text: #f0f0f0; --muted: #777; --radius: 12px;
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --border: #e8e4df;
+      --text: #1a1814;
+      --muted: #8a857e;
+      --accent: #e85d3a;
+      --accent2: #3a7ee8;
+      --radius: 16px;
+      --shadow: 0 2px 16px rgba(0,0,0,0.08);
     }
-    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
     header {
-      padding: 1.5rem 2.5rem;
-      display: flex; align-items: center; justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(248,247,244,0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      position: sticky; top: 0;
-      background: rgba(13,13,13,0.92); backdrop-filter: blur(12px); z-index: 100;
+      padding: 16px 24px;
     }
-    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.35rem; }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
     .logo span { color: var(--accent); }
-    .header-tag {
-      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--muted); background: var(--surface);
-      border: 1px solid var(--border); padding: 0.35rem 0.85rem; border-radius: 99px;
+
+    /* Search */
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .search-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .search-btn:hover { background: #d44d2a; }
+
+    /* Layout toggle */
+    .layout-toggle {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .layout-btn {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      color: var(--muted);
+    }
+    .layout-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
     }
 
-    .hero { padding: 4rem 2.5rem 2.5rem; max-width: 860px; }
-    .hero-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
-    .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.2rem,5vw,3.5rem); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 1rem; line-height:1.08; }
-    .hero h1 em { font-style: normal; color: var(--accent); }
-    .hero p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 500px; }
-
-    .controls { padding: 0 2.5rem 2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
-    .filter-btn {
-      font-size: 0.82rem; font-weight: 500; padding: 0.45rem 1.1rem;
-      border-radius: 99px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s;
+    /* Categories */
+    .categories {
+      max-width: 1400px;
+      margin: 20px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
     }
-    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #0d0d0d; font-weight: 600; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .cat-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-    .gallery-wrap { padding: 0 2rem 4rem; }
-    .gallery { columns: 4 240px; column-gap: 1rem; }
+    /* Main */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
 
+    .stats {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .stats span { color: var(--text); font-weight: 600; }
+
+    /* Masonry grid */
+    .grid-masonry {
+      columns: 4;
+      column-gap: 16px;
+    }
+    .grid-masonry .card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+    }
+
+    /* Regular grid */
+    .grid-regular {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* List layout */
+    .grid-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .grid-list .card {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .grid-list .card-img-wrap {
+      width: 120px;
+      height: 80px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .grid-list .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .grid-list .card-overlay { display: none; }
+    .grid-list .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .grid-list .card-title { font-size: 14px; font-weight: 600; }
+    .grid-list .card-meta { font-size: 12px; color: var(--muted); }
+
+    /* Card */
     .card {
-      break-inside: avoid; margin-bottom: 1rem;
-      border-radius: var(--radius); overflow: hidden;
-      position: relative; cursor: pointer;
-      border: 1px solid var(--border);
-      transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .card:hover { transform: translateY(-5px); box-shadow: 0 24px 50px rgba(0,0,0,0.6); }
-    .card img { width: 100%; display: block; transition: transform 0.45s cubic-bezier(.22,1,.36,1); }
-    .card:hover img { transform: scale(1.07); }
-
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+    }
+    .card-img-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      display: block;
+      transition: transform 0.4s;
+    }
+    .card:hover .card-img-wrap img {
+      transform: scale(1.04);
+    }
     .card-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 55%);
-      opacity: 0; transition: opacity 0.3s ease;
-      display: flex; align-items: flex-end; padding: 1rem;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+      gap: 8px;
     }
     .card:hover .card-overlay { opacity: 1; }
-    .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; color: #fff; }
-    .card-cat { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-top: 0.2rem; }
-    .card-zoom {
-      position: absolute; top: 0.7rem; right: 0.7rem;
-      width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(255,255,255,0.15); backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.25);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; transition: opacity 0.3s; color: #fff; font-size: 1rem;
+    .overlay-btn {
+      background: rgba(255,255,255,0.9);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
     }
-    .card:hover .card-zoom { opacity: 1; }
+    .overlay-btn:hover { background: #fff; }
+    .overlay-btn.dl {
+      background: rgba(232,93,58,0.9);
+      color: #fff;
+    }
+    .overlay-btn.dl:hover { background: var(--accent); }
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .card-author {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card-likes {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
 
-    /* LIGHTBOX */
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #ede9e4 25%, #e4e0da 50%, #ede9e4 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius);
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-card { height: 240px; }
+    .loading-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* Load more */
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 32px;
+    }
+    .load-more {
+      padding: 12px 32px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .load-more:hover { background: var(--accent); transform: translateY(-1px); }
+    .load-more:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty .emoji { font-size: 48px; margin-bottom: 16px; }
+    .empty h3 { font-size: 20px; color: var(--text); margin-bottom: 8px; }
+
+    /* Lightbox */
     .lightbox {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.95);
-      z-index: 999; display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 1.5rem;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.92);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    .lightbox.open { opacity: 1; pointer-events: all; }
-    .lightbox-inner {
-      position: relative; max-width: 860px; width: 100%;
-      transform: scale(0.93); transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+    .lightbox.open { display: flex; }
+    .lb-inner {
+      max-width: 90vw;
+      max-height: 90vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
     }
-    .lightbox.open .lightbox-inner { transform: scale(1); }
-    .lightbox img { width: 100%; border-radius: var(--radius); display: block; max-height: 78vh; object-fit: contain; }
-    .lightbox-meta { margin-top: 1rem; display: flex; justify-content: space-between; align-items: flex-end; }
-    .lightbox-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
-    .lightbox-cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-top: 0.2rem; }
-    .lb-counter { font-size: 0.8rem; color: var(--muted); }
-
-    .lb-btn {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
-      color: #fff; font-size: 1.2rem; cursor: pointer; display: flex;
-      align-items: center; justify-content: center; transition: background 0.2s;
+    .lb-img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.5);
     }
-    .lb-btn:hover { background: rgba(200,240,78,0.25); color: var(--accent); }
-    .lb-prev { left: -58px; } .lb-next { right: -58px; }
     .lb-close {
-      position: fixed; top: 1.5rem; right: 1.5rem;
-      width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
-      color: #fff; font-size: 1.2rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .lb-close:hover { background: rgba(255,60,60,0.35); }
-
-    .empty { display: none; text-align: center; padding: 5rem 2rem; color: var(--muted); }
-    .empty.visible { display: block; }
-    .empty h3 { font-family: 'Syne', sans-serif; color: var(--text); margin-bottom: 0.5rem; }
-
-    footer {
-      border-top: 1px solid var(--border); padding: 1.5rem 2.5rem;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    .lb-close:hover { background: rgba(255,255,255,0.2); }
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    footer p { font-size: 0.78rem; color: var(--muted); }
-    footer a { color: var(--accent); text-decoration: none; }
-
-    @media (max-width: 640px) {
-      header { padding: 1rem 1.2rem; }
-      .hero { padding: 2.5rem 1.2rem 1.5rem; }
-      .controls { padding: 0 1.2rem 1.5rem; }
-      .gallery-wrap { padding: 0 0.8rem 3rem; }
-      .gallery { columns: 2 140px; }
-      .lb-prev { left: -8px; } .lb-next { right: -8px; }
-      footer { padding: 1rem 1.2rem; }
+    .lb-nav:hover { background: rgba(255,255,255,0.2); }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    .lb-info img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    .lb-info-text { font-size: 14px; }
+    .lb-info-text strong { display: block; font-weight: 600; }
+    .lb-info-text span { opacity: 0.6; font-size: 12px; }
+    .lb-dl {
+      padding: 8px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .lb-dl:hover { background: #d44d2a; }
+
+    @media (max-width: 768px) {
+      .grid-masonry { columns: 2; }
+      .grid-regular { grid-template-columns: repeat(2, 1fr); }
+      .lb-nav { display: none; }
+    }
+    @media (max-width: 480px) {
+      .grid-masonry { columns: 1; }
+      .grid-regular { grid-template-columns: 1fr; }
+      header { padding: 12px 16px; }
+      main { padding: 16px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">Pixel<span>Vault</span></div>
-  <span class="header-tag">CodeAlpha — Task 1</span>
+  <div class="header-inner">
+    <div class="logo">Pix<span>ora</span></div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search photos..." />
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="layout-toggle">
+      <button class="layout-btn active" id="btn-masonry" title="Masonry" onclick="setLayout('masonry')">⊞</button>
+      <button class="layout-btn" id="btn-regular" title="Grid" onclick="setLayout('regular')">▦</button>
+      <button class="layout-btn" id="btn-list" title="List" onclick="setLayout('list')">☰</button>
+    </div>
+  </div>
 </header>
 
-<section class="hero">
-  <p class="hero-eyebrow">Image Gallery</p>
-  <h1>A curated <em>collection</em><br>of world moments</h1>
-  <p>Browse by category · Click any image to open lightbox · Use ← → keys or swipe to navigate.</p>
-</section>
+<div class="categories" id="categories"></div>
 
-<div class="controls" id="filters">
-  <button class="filter-btn active" data-cat="all">All</button>
-  <button class="filter-btn" data-cat="nature">Nature</button>
-  <button class="filter-btn" data-cat="architecture">Architecture</button>
-  <button class="filter-btn" data-cat="travel">Travel</button>
-  <button class="filter-btn" data-cat="abstract">Abstract</button>
-  <button class="filter-btn" data-cat="wildlife">Wildlife</button>
-</div>
-
-<div class="gallery-wrap">
-  <div class="gallery" id="gallery"></div>
-  <div class="empty" id="empty">
-    <div style="font-size:2.5rem;margin-bottom:1rem">🔍</div>
-    <h3>No images in this category</h3>
-    <p>Try a different filter above.</p>
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="gallery"></div>
+  <div class="load-more-wrap" id="load-more-wrap" style="display:none">
+    <button class="load-more" id="load-more-btn" onclick="loadMore()">
+      Load more photos
+    </button>
   </div>
-</div>
+</main>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-  <button class="lb-close" id="lbClose" title="Close (Esc)">✕</button>
-  <div class="lightbox-inner">
-    <button class="lb-btn lb-prev" id="lbPrev">&#8592;</button>
-    <img id="lbImg" src="" alt="" />
-    <button class="lb-btn lb-next" id="lbNext">&#8594;</button>
-    <div class="lightbox-meta">
-      <div>
-        <div class="lightbox-title" id="lbTitle"></div>
-        <div class="lightbox-cat" id="lbCat"></div>
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lb-nav lb-prev" onclick="navLightbox(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="navLightbox(1)">›</button>
+  <div class="lb-inner">
+    <img class="lb-img" id="lb-img" src="" alt="" />
+    <div style="display:flex; align-items:center; justify-content:space-between; width:100%; max-width:600px; gap:16px; flex-wrap:wrap;">
+      <div class="lb-info">
+        <img id="lb-avatar" src="" alt="" />
+        <div class="lb-info-text">
+          <strong id="lb-name"></strong>
+          <span id="lb-desc"></span>
+        </div>
       </div>
-      <div class="lb-counter" id="lbCounter"></div>
+      <a class="lb-dl" id="lb-dl" href="#" target="_blank" download>⬇ Download</a>
     </div>
   </div>
 </div>
 
-<footer>
-  <p>Built for <a href="https://www.codealpha.tech" target="_blank">CodeAlpha</a> Frontend Internship</p>
-  <p>← → Navigate &nbsp;·&nbsp; Esc Close</p>
-</footer>
-
 <script>
-// ── Generate SVG data-URIs so NO external requests needed ──
-function makeSVG(w, h, bg1, bg2, label, emoji) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-    <defs>
-      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${bg1}"/>
-        <stop offset="100%" stop-color="${bg2}"/>
-      </linearGradient>
-    </defs>
-    <rect width="${w}" height="${h}" fill="url(#g)"/>
-    <text x="50%" y="46%" font-size="${Math.min(w,h)*0.22}" text-anchor="middle" dominant-baseline="middle" font-family="serif">${emoji}</text>
-    <text x="50%" y="72%" font-size="${Math.min(w,h)*0.075}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" fill="rgba(255,255,255,0.85)" font-weight="600">${label}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
+  // ── Config ────────────────────────────────────────────────────────────────
+  // Using Unsplash Source API (no key needed) + demo images as fallback
+  const DEMO_QUERIES = ['nature','architecture','city','people','travel','food','technology','abstract'];
 
-const images = [
-  { id:1,  title:"Misty Forest Morning",    cat:"nature",       w:600, h:800, c1:"#1a4a2e", c2:"#2d7a4f", emoji:"🌲" },
-  { id:2,  title:"Tokyo Skyline at Dusk",   cat:"architecture", w:800, h:560, c1:"#1a1a3e", c2:"#4a2080", emoji:"🏙️" },
-  { id:3,  title:"Santorini Cliffside",     cat:"travel",       w:600, h:720, c1:"#1a6080", c2:"#e8a04a", emoji:"🏛️" },
-  { id:4,  title:"Aurora Borealis",         cat:"nature",       w:800, h:520, c1:"#0a2040", c2:"#20c080", emoji:"🌌" },
-  { id:5,  title:"Geometric Flow",          cat:"abstract",     w:500, h:700, c1:"#6020a0", c2:"#e040a0", emoji:"🔷" },
-  { id:6,  title:"Lion at Dusk",            cat:"wildlife",     w:700, h:500, c1:"#6a3a10", c2:"#c07820", emoji:"🦁" },
-  { id:7,  title:"Paris in the Rain",       cat:"travel",       w:600, h:820, c1:"#303050", c2:"#6070a0", emoji:"🗼" },
-  { id:8,  title:"Glass Tower Reflections", cat:"architecture", w:580, h:900, c1:"#102040", c2:"#2060a0", emoji:"🏢" },
-  { id:9,  title:"Desert Dunes at Sunset",  cat:"nature",       w:800, h:560, c1:"#802010", c2:"#e09030", emoji:"🏜️" },
-  { id:10, title:"Chromatic Waves",         cat:"abstract",     w:600, h:600, c1:"#0a4080", c2:"#40c0e0", emoji:"🌊" },
-  { id:11, title:"Elephant Family",         cat:"wildlife",     w:700, h:500, c1:"#3a4a3a", c2:"#7a8a6a", emoji:"🐘" },
-  { id:12, title:"Venice Grand Canal",      cat:"travel",       w:800, h:580, c1:"#105080", c2:"#30a0c0", emoji:"🚣" },
-  { id:13, title:"Cherry Blossoms",         cat:"nature",       w:600, h:760, c1:"#802060", c2:"#f080a0", emoji:"🌸" },
-  { id:14, title:"Brutalist Columns",       cat:"architecture", w:580, h:820, c1:"#404040", c2:"#808080", emoji:"🏛️" },
-  { id:15, title:"Arctic Fox",              cat:"wildlife",     w:620, h:620, c1:"#304060", c2:"#a0c0e0", emoji:"🦊" },
-  { id:16, title:"Neon Diffusion",          cat:"abstract",     w:700, h:500, c1:"#200040", c2:"#c000ff", emoji:"💠" },
-  { id:17, title:"Machu Picchu",            cat:"travel",       w:800, h:560, c1:"#204020", c2:"#608040", emoji:"🏔️" },
-  { id:18, title:"Waterfall Cascade",       cat:"nature",       w:600, h:860, c1:"#104060", c2:"#20a0c0", emoji:"💧" },
-  { id:19, title:"Hummingbird Hover",       cat:"wildlife",     w:600, h:700, c1:"#104020", c2:"#40e080", emoji:"🐦" },
-  { id:20, title:"Spiral Staircase",        cat:"architecture", w:600, h:750, c1:"#1a1a1a", c2:"#c8a020", emoji:"🌀" },
-];
+  const categories = [
+    { label: '✨ Featured', q: 'featured' },
+    { label: '🌿 Nature',   q: 'nature' },
+    { label: '🏙 City',     q: 'city' },
+    { label: '🏛 Architecture', q: 'architecture' },
+    { label: '🐾 Animals', q: 'animals' },
+    { label: '🍜 Food',    q: 'food' },
+    { label: '✈️ Travel',  q: 'travel' },
+    { label: '💻 Tech',    q: 'technology' },
+    { label: '🎨 Abstract',q: 'abstract' },
+    { label: '🌊 Ocean',   q: 'ocean' },
+    { label: '🌆 Sunset',  q: 'sunset' },
+    { label: '🌸 Flowers', q: 'flowers' },
+  ];
 
-// attach src
-images.forEach(img => {
-  img.src = makeSVG(img.w, img.h, img.c1, img.c2, img.title, img.emoji);
-});
+  let currentQuery = 'featured';
+  let currentLayout = 'masonry';
+  let page = 1;
+  let allPhotos = [];
+  let lbIndex = 0;
 
-// ── Render ──
-const gallery = document.getElementById('gallery');
-const empty   = document.getElementById('empty');
+  // ── Init ─────────────────────────────────────────────────────────────────
+  function init() {
+    renderCategories();
+    fetchPhotos('featured', 1, true);
+  }
 
-function buildCards(data) {
-  gallery.innerHTML = '';
-  if (!data.length) { empty.classList.add('visible'); return; }
-  empty.classList.remove('visible');
-  data.forEach((img, i) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <img src="${img.src}" alt="${img.title}" loading="lazy"/>
-      <div class="card-overlay">
-        <div>
-          <div class="card-title">${img.title}</div>
-          <div class="card-cat">${img.cat}</div>
+  function renderCategories() {
+    const el = document.getElementById('categories');
+    el.innerHTML = categories.map(c => `
+      <button class="cat-btn ${c.q === currentQuery ? 'active' : ''}"
+        onclick="selectCategory('${c.q}', this)">${c.label}</button>
+    `).join('');
+  }
+
+  function selectCategory(q, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentQuery = q;
+    fetchPhotos(q, 1, true);
+  }
+
+  // ── Fetch ─────────────────────────────────────────────────────────────────
+  async function fetchPhotos(query, pg, reset) {
+    if (reset) { page = 1; allPhotos = []; }
+    showSkeleton(reset);
+
+    // Generate photos using Unsplash Source (no API key needed)
+    const q = query === 'featured' ? '' : query;
+    const photos = generatePhotos(q, pg);
+
+    if (reset) allPhotos = photos;
+    else allPhotos = [...allPhotos, ...photos];
+
+    page = pg + 1;
+    renderGallery(allPhotos);
+    updateStats(allPhotos.length, query);
+    document.getElementById('load-more-wrap').style.display = 'block';
+  }
+
+  function generatePhotos(query, pg) {
+    // Generate 20 photo objects using Unsplash Source random images
+    const seeds = Array.from({length: 20}, (_, i) => (pg - 1) * 20 + i + 1);
+    const q = query || 'photography';
+    const names = ['Alex Morgan','Sam Rivera','Jordan Lee','Taylor Kim','Casey Park',
+                   'Morgan Chen','Jamie Liu','Riley Wang','Avery Zhang','Quinn Zhao'];
+    const descs = ['Golden hour magic','Urban exploration','Into the wild','City lights',
+                   'Nature calling','Abstract thoughts','Peaceful moments','Adventure awaits',
+                   'Hidden gems','Morning light'];
+
+    return seeds.map((seed, i) => ({
+      id: `${q}-${pg}-${i}`,
+      url: `https://picsum.photos/seed/${q}${seed}/800/600`,
+      thumb: `https://picsum.photos/seed/${q}${seed}/400/300`,
+      full: `https://picsum.photos/seed/${q}${seed}/1600/1200`,
+      author: names[i % names.length],
+      avatar: `https://i.pravatar.cc/32?img=${(seed % 70) + 1}`,
+      desc: descs[i % descs.length],
+      likes: Math.floor(Math.random() * 9000) + 100,
+      width: [800, 600, 700, 900, 750][i % 5],
+      height: [600, 800, 500, 700, 900][i % 5],
+    }));
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderGallery(photos) {
+    const gallery = document.getElementById('gallery');
+    gallery.className = `grid-${currentLayout}`;
+    gallery.innerHTML = photos.map((p, i) => cardHTML(p, i)).join('');
+  }
+
+  function cardHTML(p, i) {
+    const aspect = currentLayout === 'masonry' ? '' : 'style="height:220px;object-fit:cover"';
+    return `
+      <div class="card" onclick="openLightbox(${i})">
+        <div class="card-img-wrap">
+          <img src="${p.thumb}" alt="${p.desc}" loading="lazy" ${aspect}
+            onerror="this.src='https://picsum.photos/400/300?random=${i}'" />
+          <div class="card-overlay">
+            <button class="overlay-btn" onclick="event.stopPropagation(); openLightbox(${i})">
+              🔍 View
+            </button>
+            <a class="overlay-btn dl" href="${p.full}" download target="_blank"
+              onclick="event.stopPropagation()">
+              ⬇ Save
+            </a>
+          </div>
         </div>
+        ${currentLayout !== 'list' ? `
+        <div class="card-body">
+          <img class="card-avatar" src="${p.avatar}" alt="${p.author}"
+            onerror="this.style.display='none'" />
+          <span class="card-author">${p.author}</span>
+          <span class="card-likes">♥ ${p.likes.toLocaleString()}</span>
+        </div>` : `
+        <div class="card-info">
+          <div class="card-title">${p.desc}</div>
+          <div class="card-meta">by ${p.author} · ♥ ${p.likes.toLocaleString()}</div>
+        </div>`}
       </div>
-      <div class="card-zoom">⤢</div>
     `;
-    card.addEventListener('click', () => openLB(i, data));
-    gallery.appendChild(card);
+  }
+
+  function showSkeleton(reset) {
+    if (!reset) return;
+    const gallery = document.getElementById('gallery');
+    gallery.className = 'loading-grid';
+    gallery.innerHTML = Array(12).fill(0).map(() =>
+      `<div class="skeleton skeleton-card"></div>`
+    ).join('');
+  }
+
+  function updateStats(count, query) {
+    const label = query === 'featured' ? 'featured photos' : `"${query}" photos`;
+    document.getElementById('stats').innerHTML =
+      `Showing <span>${count}</span> ${label}`;
+  }
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  function doSearch() {
+    const q = document.getElementById('search-input').value.trim();
+    if (!q) return;
+    currentQuery = q;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    fetchPhotos(q, 1, true);
+  }
+
+  document.getElementById('search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
   });
-}
 
-// ── Filter ──
-let curData = [...images];
-document.getElementById('filters').addEventListener('click', e => {
-  const btn = e.target.closest('.filter-btn');
-  if (!btn) return;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const cat = btn.dataset.cat;
-  curData = cat === 'all' ? [...images] : images.filter(x => x.cat === cat);
-  buildCards(curData);
-});
+  // ── Layout ────────────────────────────────────────────────────────────────
+  function setLayout(l) {
+    currentLayout = l;
+    ['masonry','regular','list'].forEach(x => {
+      document.getElementById('btn-' + x).classList.toggle('active', x === l);
+    });
+    renderGallery(allPhotos);
+  }
 
-// ── Lightbox ──
-const lb      = document.getElementById('lightbox');
-const lbImg   = document.getElementById('lbImg');
-const lbTitle = document.getElementById('lbTitle');
-const lbCat   = document.getElementById('lbCat');
-const lbCtr   = document.getElementById('lbCounter');
-let lbIdx = 0, lbArr = [];
+  // ── Load more ─────────────────────────────────────────────────────────────
+  function loadMore() {
+    const btn = document.getElementById('load-more-btn');
+    btn.disabled = true;
+    btn.textContent = 'Loading…';
+    fetchPhotos(currentQuery, page, false).then(() => {
+      btn.disabled = false;
+      btn.textContent = 'Load more photos';
+    });
+  }
 
-function openLB(i, arr) {
-  lbArr = arr; lbIdx = i; renderLB();
-  lb.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function renderLB() {
-  const img = lbArr[lbIdx];
-  lbImg.src = img.src; lbImg.alt = img.title;
-  lbTitle.textContent = img.title;
-  lbCat.textContent   = img.cat;
-  lbCtr.textContent   = `${lbIdx+1} / ${lbArr.length}`;
-}
-function closeLB() { lb.classList.remove('open'); document.body.style.overflow = ''; }
-function prevLB()  { lbIdx = (lbIdx - 1 + lbArr.length) % lbArr.length; renderLB(); }
-function nextLB()  { lbIdx = (lbIdx + 1) % lbArr.length; renderLB(); }
+  // ── Lightbox ──────────────────────────────────────────────────────────────
+  function openLightbox(i) {
+    lbIndex = i;
+    showLightboxPhoto();
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
 
-document.getElementById('lbClose').onclick = closeLB;
-document.getElementById('lbPrev').onclick  = prevLB;
-document.getElementById('lbNext').onclick  = nextLB;
-lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
+  function showLightboxPhoto() {
+    const p = allPhotos[lbIndex];
+    document.getElementById('lb-img').src = p.url;
+    document.getElementById('lb-avatar').src = p.avatar;
+    document.getElementById('lb-name').textContent = p.author;
+    document.getElementById('lb-desc').textContent = p.desc;
+    document.getElementById('lb-dl').href = p.full;
+  }
 
-document.addEventListener('keydown', e => {
-  if (!lb.classList.contains('open')) return;
-  if (e.key === 'Escape')     closeLB();
-  if (e.key === 'ArrowLeft')  prevLB();
-  if (e.key === 'ArrowRight') nextLB();
-});
+  function closeLightbox(e) {
+    if (e && e.target !== document.getElementById('lightbox') && e.type !== 'click') return;
+    if (e && e.currentTarget !== e.target && e.target.id !== 'lightbox') return;
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
 
-let tx = 0;
-lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
-lb.addEventListener('touchend',   e => {
-  const d = tx - e.changedTouches[0].clientX;
-  if (Math.abs(d) > 50) d > 0 ? nextLB() : prevLB();
-});
+  function navLightbox(dir) {
+    lbIndex = (lbIndex + dir + allPhotos.length) % allPhotos.length;
+    showLightboxPhoto();
+  }
 
-buildCards(images);
+  document.addEventListener('keydown', e => {
+    const lb = document.getElementById('lightbox');
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    if (e.key === 'ArrowRight') navLightbox(1);
+    if (e.key === 'ArrowLeft')  navLightbox(-1);
+  });
+
+  // ── Start ─────────────────────────────────────────────────────────────────
+  init();
 </script>
 </body>
 </html>
